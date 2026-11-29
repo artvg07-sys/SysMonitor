@@ -1,0 +1,22 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+
+# Editores y archivos temporales
+.vscode/
+.idea/
+*.swp
+*.log
+.DS_Store
