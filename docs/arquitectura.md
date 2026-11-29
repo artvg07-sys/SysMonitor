@@ -14,4 +14,8 @@ Los módulos de monitorización recogerán información del sistema, Flask la ex
 - Evitar permisos elevados y exposición pública de las métricas.
 - Distinguir métricas del anfitrión y del contenedor durante el bloque Docker.
 
-Esta arquitectura es una planificación; el bloque 1 solo establece la estructura.
+## Estado del bloque 2
+
+`app/monitor.py` implementa funciones independientes para CPU, memoria, disco y sistema. `obtener_metricas()` agrupa sus diccionarios en una estructura compatible con JSON. Los tamaños se expresan en bytes y la actividad en segundos; el frontend podrá formatearlos sin alterar las métricas originales.
+
+Flask, la red, los servicios, las alertas y Docker todavía están pendientes.

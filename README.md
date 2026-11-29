@@ -6,7 +6,7 @@ Proyecto educativo de administración de sistemas y DevOps, desarrollado por blo
 
 ## Estado actual
 
-Bloque 1: estructura inicial. Todavía no existe un servidor web ni se recopilan métricas.
+Bloque 2: monitorización local de CPU, memoria, disco y sistema. Los datos se muestran como JSON en la terminal. Todavía no existe un servidor web.
 
 ## Objetivos
 
@@ -22,16 +22,20 @@ Bloque 1: estructura inicial. Todavía no existe un servidor web ni se recopilan
 - `docs/`: arquitectura y diario de desarrollo.
 - `requirements.txt`: dependencias de Python.
 
-## Comprobación inicial (Linux, Python 3)
+## Instalación y comprobación (Linux, Python 3.10 o superior)
 
-Desde la raíz del proyecto:
+Desde la raíz del proyecto (en Ubuntu, instala `python3-venv` si falta):
 
 ```bash
-python3 -m compileall -q app tests
-python3 -m unittest discover -s tests -v
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m app.monitor
+python -m compileall -q app tests
+python -m unittest discover -s tests -v
 ```
 
-No es necesario instalar dependencias en este bloque.
+Las métricas corresponden al entorno donde se ejecuta Python. El disco consultado es el sistema de archivos montado en `/`.
 
 ## Documentación
 
