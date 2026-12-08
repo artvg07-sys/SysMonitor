@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SysMonitor</title>
+</head>
+<body>
+    <main>
+        <h1>SysMonitor</h1>
+        <p>Monitorización local de Linux. Recarga la página para actualizar los datos.</p>
+        <h2>CPU</h2>
+        <p>Uso: {{ metricas.cpu.porcentaje }} %</p>
+        <p>Núcleos físicos: {{ metricas.cpu.nucleos_fisicos if metricas.cpu.nucleos_fisicos is not none else "Desconocido" }}</p>
+        <p>Núcleos lógicos: {{ metricas.cpu.nucleos_logicos if metricas.cpu.nucleos_logicos is not none else "Desconocido" }}</p>
+        <h2>Memoria RAM</h2>
+        <p>Uso: {{ metricas.memoria.porcentaje }} %</p>
+        <p>Disponible: {{ (metricas.memoria.disponible_bytes / 1073741824) | round(2) }} GiB</p>
+        <h2>Disco</h2>
+        <p>Ruta: {{ metricas.disco.ruta }}</p>
+        <p>Uso: {{ metricas.disco.porcentaje }} %</p>
+        <h2>Sistema</h2>
+        <p>Distribución: {{ metricas.sistema.distribucion }}</p>
+        <p>Kernel: {{ metricas.sistema.kernel }}</p>
+        <p>Arquitectura: {{ metricas.sistema.arquitectura }}</p>
+        <p>Tiempo de actividad: {{ metricas.sistema.tiempo_activo_segundos }} segundos</p>
+    </main>
+</body>
+</html>

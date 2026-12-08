@@ -102,3 +102,64 @@ Comparar en Ubuntu con `top`, `free -h`, `df -h /`, `lscpu`, `uptime` y `uname -
 ### Siguiente bloque
 
 Crear el servidor web con Flask e importar las funciones del módulo sin duplicar la lógica.
+
+## BLOQUE 3: Creación del servidor web con Flask
+
+### Objetivo
+
+Mostrar las métricas en una página web local, reutilizando el módulo de monitorización del bloque 2.
+
+### Conocimientos
+
+HTTP, GET, rutas, puertos, localhost, importación de funciones, plantillas Jinja y códigos de respuesta HTTP.
+
+### Implementación
+
+- `requirements.txt`: incorpora Flask 3.1.3; se conserva psutil 7.2.2.
+- `app/app.py`: crea la aplicación Flask y define las rutas mediante decoradores.
+- `/`: recoge métricas con obtener_metricas() y las pasa a render_template().
+- `/health`: devuelve texto OK y estado 200 sin recopilar métricas. Es una comprobación de respuesta, no una prueba completa del sistema.
+- `app/templates/index.html`: muestra datos del diccionario mediante expresiones Jinja. El valor disponible de RAM se convierte a GiB (bytes / 1024³).
+- `tests/test_app.py`: cinco pruebas HTTP para la página con métricas simuladas, salud, ruta inexistente, método no permitido y página con métricas reales.
+
+Se utiliza el servidor de desarrollo, ligado a 127.0.0.1:5000 y sin debug. El diseño visual, la API REST de métricas y la actualización automática quedan para bloques posteriores.
+
+### Comprobaciones
+
+Con el entorno virtual existente activado, desde la raíz:
+
+```bash
+python -m pip install -r requirements.txt
+python -m compileall -q app tests
+python -m unittest discover -s tests -v
+python -m app.app
+```
+
+En otra terminal, mientras Flask se ejecuta:
+
+```bash
+curl -i http://127.0.0.1:5000/health
+curl -i http://127.0.0.1:5000/
+curl -i http://127.0.0.1:5000/no-existe
+curl -i -X POST http://127.0.0.1:5000/
+```
+
+Se esperan los estados 200, 200, 404 y 405 respectivamente, y 14 pruebas automatizadas correctas en total. El entorno de trabajo no dispone de Flask y no permite instalarlo; las cinco pruebas HTTP y el arranque real quedan pendientes de comprobar en Ubuntu. No se presentan resultados HTTP como ejecutados.
+
+Validación realizada antes del commit: sintaxis de los módulos Python correcta; las nueve pruebas anteriores pasan en una reproducción local de la estructura (las pruebas estructurales solo verifican existencia). Jinja 3.1.6 renderiza la plantilla con datos simulados y reales, muestra correctamente núcleos desconocidos y escapa texto HTML. Los hashes Git de los ocho archivos de código, pruebas, plantilla y dependencias coinciden con el árbol preparado para subir.
+
+### Errores frecuentes
+
+| Error o síntoma | Causa posible | Solución |
+|---|---|---|
+| ModuleNotFoundError: flask | Falta instalar Flask en el entorno activo | Activar .venv e instalar requirements.txt |
+| TemplateNotFound: index.html | Plantilla ausente o fuera de app/templates | Revisar ruta y nombre |
+| Address already in use | Puerto 5000 ocupado | Consultar ss -ltnp y detener el servicio si corresponde o usar otro puerto |
+| Connection refused | Servidor detenido o puerto equivocado | Ejecutar python -m app.app y consultar la URL correcta |
+| 404 Not Found | Ruta sin registrar | Revisar los decoradores y la URL |
+| 500 Internal Server Error | Excepción dentro de la aplicación | Consultar la terminal y revisar el traceback |
+| Los datos no cambian solos | Se renderizan en cada petición | Recargar; se implementará la actualización automática más adelante |
+
+### Siguiente bloque
+
+Crear una API REST para que JavaScript pueda pedir las métricas como JSON sin recargar la página completa.
