@@ -6,7 +6,7 @@ Proyecto educativo de administración de sistemas y DevOps, desarrollado por blo
 
 ## Estado actual
 
-Bloque 3: servidor web local con Flask. La página inicial muestra CPU, memoria, disco y sistema; todavía no hay API de métricas ni actualización automática.
+Bloque 4: servidor web local y API REST de consulta de métricas JSON. La página HTML todavía requiere recarga manual.
 
 ## Objetivos
 
@@ -46,6 +46,25 @@ python -m app.app
 ```
 
 Abre `http://127.0.0.1:5000/` en el navegador. Recarga para actualizar las métricas. La ruta `/health` devuelve `OK` si el servidor responde; no comprueba todos los recursos. Para detenerlo, pulsa Ctrl+C. El servidor escucha únicamente en la interfaz local y no es adecuado para producción.
+
+## API REST (solo lectura)
+
+Con el servidor iniciado en 127.0.0.1:5000:
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | /api/metricas | CPU, memoria, disco y sistema |
+| GET | /api/cpu | CPU |
+| GET | /api/memoria | RAM |
+| GET | /api/disco | Sistema de archivos raíz |
+| GET | /api/sistema | Distribución, kernel, arquitectura y actividad |
+
+```bash
+curl -i http://127.0.0.1:5000/api/metricas
+curl -s http://127.0.0.1:5000/api/cpu | python3 -m json.tool
+```
+
+Las consultas correctas devuelven 200 y application/json. Un fallo de recopilación previsto devuelve 503 con un mensaje JSON genérico. Se envía Cache-Control: no-store para las respuestas de métricas. Los errores 404 y 405 mantienen el comportamiento predeterminado de Flask (HTML). La API no dispone todavía de autenticación; conservar el acceso local. No hay nuevas dependencias.
 
 ## Documentación
 

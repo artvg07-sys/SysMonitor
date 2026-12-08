@@ -163,3 +163,66 @@ Validación realizada antes del commit: sintaxis de los módulos Python correcta
 ### Siguiente bloque
 
 Crear una API REST para que JavaScript pueda pedir las métricas como JSON sin recargar la página completa.
+
+## BLOQUE 4: Creación y validación de la API REST
+
+### Objetivo
+
+Exponer las métricas mediante HTTP y JSON para que otras aplicaciones y el futuro frontend puedan solicitarlas sin recargar todo el HTML.
+
+### Conocimientos
+
+API, REST, recursos, endpoints, GET, Content-Type, códigos HTTP, jsonify, diccionarios, funciones como argumentos y caché HTTP.
+
+### Implementación
+
+- Se conserva el motor de monitorización, las rutas / y /health, y las dependencias del bloque anterior.
+- Cinco rutas GET: /api/metricas, /api/cpu, /api/memoria, /api/disco y /api/sistema.
+- Cada ruta utiliza la función correspondiente del módulo monitor.py. Las rutas individuales no necesitan recoger todas las métricas.
+- La función respuesta_metricas recibe una función como argumento (sin paréntesis al pasarla) y la llama mediante obtener(). jsonify genera una respuesta JSON con Content-Type: application/json.
+- Si se produce OSError o psutil.Error, se registra el error y se devuelve HTTP 503 con un mensaje genérico, sin enviar la traza al cliente. No se ocultan errores de programación inesperados.
+- Cache-Control: no-store evita almacenar las respuestas de métricas. Los datos se recogen en cada consulta.
+- Las rutas desconocidas y los métodos no admitidos devuelven 404 y 405 mediante el comportamiento por defecto de Flask (HTML).
+- Se conserva el acceso local en 127.0.0.1:5000 y debug desactivado; la API todavía no tiene autenticación.
+
+### Comprobaciones
+
+Con el entorno virtual existente activado y desde la raíz:
+
+```bash
+python -m compileall -q app tests
+python -m unittest discover -s tests -v
+python -m app.app
+```
+
+En otra terminal:
+
+```bash
+curl -i http://127.0.0.1:5000/api/metricas
+curl -i http://127.0.0.1:5000/api/cpu
+curl -i http://127.0.0.1:5000/api/memoria
+curl -i http://127.0.0.1:5000/api/disco
+curl -i http://127.0.0.1:5000/api/sistema
+curl -i -X POST http://127.0.0.1:5000/api/metricas
+curl -i http://127.0.0.1:5000/api/no-existe
+```
+
+Se esperan cinco respuestas 200 con JSON, una 405 y una 404. tests/test_api.py añade nueve pruebas (cinco endpoints simulados, métricas reales, métodos y rutas, errores de monitorización y actualización entre peticiones). Se esperan 23 pruebas en total.
+
+Validación real del bloque 4: sintaxis de app.py y test_api.py correcta; las seis pruebas de monitor.py pasan en Linux con psutil 7.2.2, y la salida del módulo es JSON válido. Flask sigue sin estar disponible en el entorno de ejecución y no se pudo instalar Flask 3.1.3, por lo que las pruebas HTTP nuevas y la suite completa quedan pendientes de ejecución en Ubuntu. El usuario confirmó el funcionamiento del bloque 3 antes de comenzar este bloque.
+
+### Errores frecuentes
+
+| Error o síntoma | Causa posible | Solución |
+|---|---|---|
+| 404 Not Found | Ruta mal escrita o servidor antiguo | Revisar URL y reiniciar Flask tras git pull |
+| 405 Method Not Allowed | Usar POST para una consulta GET | Emplear GET |
+| 503 Service Unavailable | Fallo previsto al recoger métricas | Revisar el registro de Flask y permisos o recursos |
+| JSON incorrecto o respuesta HTML | Consultar la página / en lugar de la API, o recibir un error HTTP | Revisar estado y Content-Type con curl -i |
+| TypeError: objeto no serializable | Introducir tipos no compatibles con JSON | Transformarlos en diccionarios, listas o valores básicos |
+| Connection refused | Flask no escucha en el puerto | Arrancar python -m app.app |
+| Los valores apenas cambian | Carga estable o redondeo de la medición | Comparar varias consultas bajo carga normal |
+
+### Siguiente bloque
+
+Diseñar el panel web con HTML y CSS, conservando el acceso a la API para su actualización dinámica posterior.
